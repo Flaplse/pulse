@@ -7,7 +7,7 @@ import flet as ft
 from client_net import CODE_LENGTH, MAX_TEXT_LENGTH, RoomClient, RoomError
 
 WIDE_FROM = 720  # от этой ширины панель комнаты и чат стоят рядом
-DEFAULT_SERVER = "localhost:8000"
+DEFAULT_SERVER = "192.168.88.224:8000"
 PREFS = "roomsync."
 
 
@@ -42,8 +42,11 @@ async def main(page: ft.Page):
 
     # ---------- Элементы стартового экрана ----------
 
-    server_field = ft.TextField(label="Адрес сервера", hint_text="192.168.1.5:8000",
-                                value=await prefs.get(PREFS + "server") or DEFAULT_SERVER)
+    saved_server = await prefs.get(PREFS + "server")
+    if saved_server in (None, "", "localhost:8000"):  # старое значение по умолчанию
+        saved_server = DEFAULT_SERVER
+    server_field = ft.TextField(label="Адрес сервера", hint_text=DEFAULT_SERVER,
+                                value=saved_server)
     name_field = ft.TextField(label="Ваше имя", max_length=32,
                               value=await prefs.get(PREFS + "name") or "")
     code_field = ft.TextField(label=f"Код из {CODE_LENGTH} символов",

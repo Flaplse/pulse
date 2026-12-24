@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  FLET_VERSION: "1.1.4"  # та же версия, что в client/requirements.txt
+  PYTHONUTF8: "1"        # иначе вывод flet build может падать в консоли Windows
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "flet[cli]==${{ env.FLET_VERSION }}"
+      - run: flet build apk --project roomsync --yes --no-rich-output
+        working-directory: client
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roomsync-android
+          path: client/build/apk/*.apk
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install "flet[cli]==${{ env.FLET_VERSION }}"
+      - run: flet build windows --project roomsync --yes --no-rich-output
+        working-directory: client
+      - uses: actions/upload-artifact@v7
+        with:
+          name: roomsync-windows
+          path: client/build/windows/
+          if-no-files-found: error
